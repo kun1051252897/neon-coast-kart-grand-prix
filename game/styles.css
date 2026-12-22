@@ -1,0 +1,35 @@
+/* Page shell: centers the fixed-resolution canvas and scales it to fit. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #12081f;
+  overflow: hidden;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #3b1454 0%, #1c0b33 55%, #0d0518 100%);
+}
+#game {
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 170, 90, 0.18);
+  touch-action: none;
+  cursor: pointer;
+}
+#fallback {
+  position: absolute;
+  color: #ffd9a0;
+  font-size: 15px;
+  pointer-events: none;
+  opacity: 0;
+}
