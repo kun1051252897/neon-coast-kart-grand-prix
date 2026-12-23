@@ -15,11 +15,21 @@
   };
 
   function panel(ctx, x, y, w, h, alpha) {
-    ctx.fillStyle = 'rgba(16,6,34,' + (alpha == null ? 0.58 : alpha) + ')';
-    NK.roundRect(ctx, x, y, w, h, 14);
+    var a = alpha == null ? 0.42 : alpha * 0.78;
+    var g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, 'rgba(34,14,58,' + a.toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(12,4,28,' + Math.min(0.92, a + 0.10).toFixed(3) + ')');
+    ctx.fillStyle = g;
+    NK.roundRect(ctx, x, y, w, h, 13);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,190,120,0.35)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,205,150,0.26)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // Glass sheen along the top edge.
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath();
+    ctx.moveTo(x + 14, y + 1.5);
+    ctx.lineTo(x + w - 14, y + 1.5);
     ctx.stroke();
   }
   NK.hudPanel = panel;
@@ -44,7 +54,7 @@
   NK.drawButton = button;
 
   function drawTower(ctx, G) {
-    var x = 22, y = 196, w = 196, rowH = 27;
+    var x = 20, y = 188, w = 186, rowH = 26;
     panel(ctx, x, y, w, rowH * 8 + 16, 0.5);
     G.standings.forEach(function (r, i) {
       var ry = y + 22 + i * rowH;
@@ -64,7 +74,7 @@
   }
 
   function drawMinimap(ctx, G) {
-    var x = NK.W - 222, y = 18, w = 200, h = 158;
+    var x = NK.W - 210, y = 16, w = 190, h = 150;
     panel(ctx, x, y, w, h, 0.5);
     NK.text(ctx, 'SUNSET BAY', x + w / 2, y + 18, 14, '#ffd9a0', 'center', 800);
     var o = G.track.outline;
@@ -110,7 +120,7 @@
   }
 
   function drawSpeedo(ctx, G) {
-    var cx = NK.W - 128, cy = NK.H - 108, r = 88;
+    var cx = NK.W - 120, cy = NK.H - 102, r = 82;
     panel(ctx, cx - r - 14, cy - r - 16, (r + 14) * 2, r + 92, 0.45);
     var pct = NK.clamp(G.player.speed / NK.BOOST_SPEED, 0, 1);
     var a0 = Math.PI * 0.78, a1 = Math.PI * 2.22;
@@ -137,17 +147,17 @@
       ctx.stroke();
     }
     var kmh = Math.round(G.player.speed / NK.MAX_SPEED * 168);
-    NK.text(ctx, String(kmh), cx, cy + 6, 54, '#ffffff', 'center');
+    NK.text(ctx, String(kmh), cx, cy + 6, 50, '#ffffff', 'center');
     NK.text(ctx, 'km/h', cx, cy + 42, 17, '#ffd9a0', 'center', 800);
     if (G.player.boostT > 0)
       NK.text(ctx, 'BOOST!', cx, cy - 52, 20, '#7ce7ff', 'center');
   }
 
   function drawItemSlot(ctx, G) {
-    var x = 24, y = NK.H - 224, s = 92;
-    panel(ctx, x, y, s + 40, 208, 0.5);
-    NK.text(ctx, 'ITEM  [SPACE]', x + (s + 40) / 2, y + 20, 14, '#ffd9a0', 'center', 800);
-    var cx = x + (s + 40) / 2, cy = y + 36 + s / 2;
+    var x = 20, y = NK.H - 216, s = 88;
+    panel(ctx, x, y, s + 36, 200, 0.5);
+    NK.text(ctx, 'ITEM  [SPACE]', x + (s + 36) / 2, y + 20, 14, '#ffd9a0', 'center', 800);
+    var cx = x + (s + 36) / 2, cy = y + 36 + s / 2;
     ctx.strokeStyle = G.player.item ? '#7ce7ff' : 'rgba(255,255,255,0.25)';
     ctx.lineWidth = 3;
     if (G.player.item) { ctx.shadowColor = '#37b6ff'; ctx.shadowBlur = 16; }
@@ -161,7 +171,7 @@
       NK.text(ctx, '?', cx, cy, 44, 'rgba(255,255,255,0.35)', 'center');
     }
     // Nitro meter under the slot.
-    var bx = x + 10, by = y + s + 56, bw = s + 20;
+    var bx = x + 10, by = y + s + 54, bw = s + 16;
     NK.text(ctx, 'NITRO [E]', bx, by - 4, 13, '#9be9ff', 'left', 800);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     NK.roundRect(ctx, bx, by + 6, bw, 14, 7);
@@ -179,21 +189,47 @@
       NK.text(ctx, 'MAGNET ' + G.player.magnetT.toFixed(0) + 's', bx + 84, by + 38, 13, '#ff9db1', 'left', 800);
   }
 
+  var rankFlash = { rank: null, dir: 0, until: 0 };
+
   NK.drawHUD = function (ctx, G) {
     var P = G.player;
     // Position + lap, top-left.
-    panel(ctx, 22, 18, 196, 162, 0.5);
-    NK.text(ctx, NK.ordinal(P.rank), 40, 72, 76, P.rank === 1 ? '#ffd166' : '#ffffff', 'left');
-    NK.text(ctx, '/ 8', 168, 92, 30, '#b9a8e8', 'left', 800);
+    panel(ctx, 20, 16, 186, 156, 0.5);
+    NK.text(ctx, NK.ordinal(P.rank), 38, 68, 72, P.rank === 1 ? '#ffd166' : '#ffffff', 'left');
+    NK.text(ctx, '/ 8', 158, 86, 28, '#b9a8e8', 'left', 800);
     NK.text(ctx, 'LAP ' + Math.min(P.lap, NK.TOTAL_LAPS) + ' / ' + NK.TOTAL_LAPS,
-      40, 140, 30, '#7ce7ff', 'left');
+      38, 132, 29, '#7ce7ff', 'left');
+    // Rank-change flash: green up / red down beside the position.
+    if (G.state === 'racing') {
+      if (rankFlash.rank !== P.rank) {
+        if (rankFlash.rank != null && G.raceTime > 2) {
+          rankFlash.dir = P.rank < rankFlash.rank ? 1 : -1;
+          rankFlash.until = G.time + 1.6;
+        }
+        rankFlash.rank = P.rank;
+      }
+      if (rankFlash.dir && G.time < rankFlash.until) {
+        var fa = NK.clamp((rankFlash.until - G.time) / 0.5, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = fa;
+        var up = rankFlash.dir > 0;
+        ctx.fillStyle = up ? '#2eff7a' : '#ff5a6e';
+        ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+        var tx2 = 176, ty2 = 46 + (up ? -1 : 1) * (1.6 - (rankFlash.until - G.time)) * 4;
+        NK.poly(ctx, up
+          ? [[tx2, ty2 - 11], [tx2 + 11, ty2 + 8], [tx2 - 11, ty2 + 8]]
+          : [[tx2, ty2 + 11], [tx2 + 11, ty2 - 8], [tx2 - 11, ty2 - 8]]);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
     drawTower(ctx, G);
     // Race clock, top-centre.
-    panel(ctx, NK.W / 2 - 150, 18, 300, 76, 0.45);
-    NK.text(ctx, NK.fmtTime(G.raceTime), NK.W / 2, 48, 38, '#ffffff', 'center');
+    panel(ctx, NK.W / 2 - 138, 16, 276, 70, 0.45);
+    NK.text(ctx, NK.fmtTime(G.raceTime), NK.W / 2, 44, 36, '#ffffff', 'center');
     var sub = 'BEST ' + NK.fmtTime(G.bestLap);
     if (G.lastLap) sub = 'LAST ' + NK.fmtTime(G.lastLap) + '   ' + sub;
-    NK.text(ctx, sub, NK.W / 2, 80, 15, '#ffd9a0', 'center', 800);
+    NK.text(ctx, sub, NK.W / 2, 74, 15, '#ffd9a0', 'center', 800);
     drawMinimap(ctx, G);
     if (G.state !== 'finished') {
       drawSpeedo(ctx, G);
@@ -201,7 +237,7 @@
     }
     // Drift charge bar floating above the player kart.
     if (P.drifting || P.driftCharge > 0.05) {
-      var bw = 230, bx = NK.W / 2 - bw / 2, by = NK.H - 252;
+      var bw = 216, bx = NK.W / 2 - bw / 2, by = NK.H - 294;
       NK.text(ctx, P.driftCharge >= 0.7 ? 'DRIFT BOOST READY!' : 'DRIFTING',
         NK.W / 2, by - 16, 17, P.driftCharge >= 0.7 ? '#7ce7ff' : '#ffd166', 'center');
       ctx.fillStyle = 'rgba(10,4,24,0.55)';

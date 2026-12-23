@@ -104,6 +104,70 @@
     // City skyline with lit windows.
     drawCity(ctx, G);
 
+    // Ferris wheel silhouette on the promenade, cabins lit, turning slowly.
+    (function () {
+      var fx = 318 - ((G.cityOffset * 10) % 90), fy = 318, fr = 66;
+      ctx.strokeStyle = 'rgba(38,16,62,0.92)';
+      ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(fx - 34, 378); ctx.lineTo(fx, fy);
+      ctx.moveTo(fx + 34, 378); ctx.lineTo(fx, fy);
+      ctx.stroke();
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(fx, fy, fr, 0, 6.29); ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(fx, fy, fr * 0.68, 0, 6.29); ctx.stroke();
+      var rot = G.time * 0.07;
+      var cabinCols = ['#ffd166', '#ff8fab', '#7ce7ff', '#b8f7c9'];
+      for (var ci = 0; ci < 12; ci++) {
+        var a = rot + ci * Math.PI / 6;
+        var px = fx + Math.cos(a) * fr, py = fy + Math.sin(a) * fr;
+        ctx.strokeStyle = 'rgba(38,16,62,0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = cabinCols[ci % 4];
+        ctx.shadowColor = cabinCols[ci % 4]; ctx.shadowBlur = 7;
+        ctx.beginPath(); ctx.arc(px, py + 5, 4.6, 0, 6.29); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.fillStyle = '#ffe9b8';
+      ctx.beginPath(); ctx.arc(fx, fy, 5, 0, 6.29); ctx.fill();
+    })();
+
+    // Sailboats drifting on the horizon with sunset reflections.
+    (function () {
+      var brng = NK.makeRng(5150);
+      for (var bi = 0; bi < 4; bi++) {
+        var bx = ((brng() * 1500 - G.skyOffset * 12 - G.time * (3 + bi)) % 1500 + 1500) % 1500 - 110;
+        var by = 360 + brng() * 10, bs = 0.7 + brng() * 0.9;
+        ctx.fillStyle = 'rgba(30,14,52,0.9)';
+        NK.poly(ctx, [[bx - 15 * bs, by], [bx + 15 * bs, by],
+          [bx + 9 * bs, by + 5 * bs], [bx - 9 * bs, by + 5 * bs]]);
+        ctx.fill();
+        ctx.fillStyle = bi % 2 ? 'rgba(255,214,170,0.92)' : 'rgba(255,240,225,0.95)';
+        NK.poly(ctx, [[bx, by - 2], [bx, by - 30 * bs], [bx + 14 * bs, by - 3]]);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,180,150,0.75)';
+        NK.poly(ctx, [[bx - 2, by - 2], [bx - 2, by - 23 * bs], [bx - 11 * bs, by - 3]]);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,190,120,0.35)';
+        ctx.fillRect(bx - 10 * bs, by + 7 * bs, 20 * bs, 1.6);
+      }
+      // Distant birds heading home across the dusk.
+      ctx.strokeStyle = 'rgba(40,16,60,0.8)';
+      ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (var di = 0; di < 7; di++) {
+        var dx = ((di * 173 + 120 - G.time * 9) % 1400 + 1400) % 1400 - 60;
+        var dy = 120 + (di % 3) * 26 + Math.sin(G.time * 2 + di) * 3;
+        var flap = Math.sin(G.time * 7 + di * 1.7) * 4;
+        ctx.beginPath();
+        ctx.moveTo(dx - 9, dy + flap);
+        ctx.quadraticCurveTo(dx - 3, dy - 4, dx, dy);
+        ctx.quadraticCurveTo(dx + 3, dy - 4, dx + 9, dy + flap);
+        ctx.stroke();
+      }
+    })();
+
     // Sea horizon glitter (the road ground covers the rest).
     var sea = ctx.createLinearGradient(0, 356, 0, 402);
     sea.addColorStop(0, '#ff9a5c');
@@ -212,6 +276,43 @@
       ctx.fill();
       ctx.shadowBlur = 0;
     }
+    // Wet-look sunset sheen sweeping the asphalt.
+    if (p1.w > 60) {
+      var sheen = ctx.createLinearGradient(p1.x - p1.w, 0, p1.x + p1.w, 0);
+      sheen.addColorStop(0, 'rgba(255,120,90,0)');
+      sheen.addColorStop(0.72, 'rgba(255,150,90,' + (light ? 0.10 : 0.05) + ')');
+      sheen.addColorStop(1, 'rgba(255,190,110,0.16)');
+      ctx.fillStyle = sheen;
+      NK.poly(ctx, [[p1.x - p1.w, p1.y], [p1.x + p1.w, p1.y],
+        [p2.x + p2.w, p2.y], [p2.x - p2.w, p2.y]]);
+      ctx.fill();
+    }
+    // Glittering sea sparkles left, warm promenade bulbs right: both
+    // stream past with the segments, selling the speed.
+    if (light && p1.w > 26) {
+      var grng = NK.makeRng(seg.index * 7919 + 13);
+      ctx.fillStyle = 'rgba(255,214,150,0.75)';
+      for (var gi = 0; gi < 3; gi++) {
+        var gx = p1.x - r1 * (1.42 + grng() * 1.5);
+        if (gx > 4) ctx.fillRect(gx, p1.y - (p1.y - p2.y) * grng(),
+          Math.max(2, p1.w * 0.05 * (0.5 + grng())), Math.max(1, p1.w * 0.008));
+      }
+      var bulbX = p1.x + r1 * 1.30, bulbR = Math.max(1.2, p1.w * 0.014);
+      if (bulbX < W - 4) {
+        ctx.fillStyle = '#ffd98a';
+        ctx.shadowColor = '#ffb84d'; ctx.shadowBlur = bulbR * 3.2;
+        ctx.beginPath(); ctx.arc(bulbX, p1.y - bulbR, bulbR, 0, 6.29); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      // Reflective studs on the rumble inner edge.
+      [-1, 1].forEach(function (sd) {
+        ctx.fillStyle = sd < 0 ? 'rgba(255,120,140,0.9)' : 'rgba(140,240,255,0.9)';
+        ctx.beginPath();
+        ctx.arc(p1.x + sd * p1.w * 1.045, p1.y - Math.max(1, p1.w * 0.01),
+          Math.max(1.1, p1.w * 0.012), 0, 6.29);
+        ctx.fill();
+      });
+    }
     // Sunset fog.
     if (seg.fog > 0.01) {
       ctx.fillStyle = 'rgba(' + COLORS.fog + ',' + (seg.fog * 0.82).toFixed(3) + ')';
@@ -262,7 +363,7 @@
     var pct = ((r.dist % NK.SEG_LEN) + NK.SEG_LEN) % NK.SEG_LEN / NK.SEG_LEN;
     var s = interpScreen(seg, pct);
     var destX = s.x + r.x * s.w;
-    var destW = 0.345 * s.w;
+    var destW = 0.318 * s.w;
     if (destW < 7) return;
     var bounce = Math.abs(r.wobble || 0) * destW * 0.012;
     ctx.save();
@@ -397,10 +498,10 @@
     var shakeX = G.shake > 0 ? (Math.random() - 0.5) * 14 * G.shake : 0;
     var shakeY = G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0;
     var bounce = Math.sin(G.time * 26) * 2.4 * speedPct;
-    var kartW = 384;
+    var kartW = 330;
     NK.drawKart(ctx,
       W / 2 + P.steerVis * 22 + (P.drifting ? -P.driftDir * 26 : 0) + shakeX,
-      H - 16 + bounce + shakeY,
+      H - 4 + bounce + shakeY,
       kartW, {
         body: P.body, accent: P.accent, suit: P.suit, helmet: P.helmet,
         number: P.number, name: null,
@@ -413,12 +514,23 @@
       });
 
     // Speed lines at full chat.
-    if (speedPct > 0.82 && G.state === 'racing') {
-      var intensity = (speedPct - 0.82) / 0.18;
+    if (P.boostT > 0 && G.state === 'racing') {
+      var pulse = 0.16 + 0.07 * Math.sin(G.time * 18);
+      var egL = ctx.createLinearGradient(0, 0, 190, 0);
+      egL.addColorStop(0, 'rgba(60,200,255,' + pulse.toFixed(3) + ')');
+      egL.addColorStop(1, 'rgba(60,200,255,0)');
+      ctx.fillStyle = egL; ctx.fillRect(0, 0, 190, H);
+      var egR = ctx.createLinearGradient(W, 0, W - 190, 0);
+      egR.addColorStop(0, 'rgba(255,60,150,' + pulse.toFixed(3) + ')');
+      egR.addColorStop(1, 'rgba(255,60,150,0)');
+      ctx.fillStyle = egR; ctx.fillRect(W - 190, 0, 190, H);
+    }
+    if (speedPct > 0.76 && G.state === 'racing') {
+      var intensity = (speedPct - 0.76) / 0.24;
       ctx.strokeStyle = 'rgba(255,240,220,' + (0.30 * intensity).toFixed(3) + ')';
       ctx.lineWidth = 2.5;
       var lrng = NK.makeRng((G.time * 24) | 0);
-      for (var i = 0; i < 26; i++) {
+      for (var i = 0; i < 34; i++) {
         var side = lrng() < 0.5 ? 0 : 1;
         var lx = side ? W - lrng() * 300 : lrng() * 300;
         var ly = lrng() * H;
@@ -434,7 +546,7 @@
     // Vignette to seat the HUD.
     var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
     vg.addColorStop(0, 'rgba(10,2,24,0)');
-    vg.addColorStop(1, 'rgba(10,2,24,0.38)');
+    vg.addColorStop(1, 'rgba(10,2,24,0.30)');
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, W, H);
 

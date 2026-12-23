@@ -244,7 +244,7 @@
           if (rng() < 0.85)
             spawnParticles('smoke', 2, {
               x: NK.W / 2 + P.driftDir * -95 + (rng() - 0.5) * 130,
-              y: NK.H - 78 - rng() * 26, spread: 90, vy: -55, size: 30, life: 0.9
+              y: NK.H - 56 - rng() * 22, spread: 90, vy: -55, size: 30, life: 0.9
             });
         }
       }
@@ -283,7 +283,7 @@
         P.boostT -= dt;
         if (rng() < 0.9)
           spawnParticles('spark', 2, {
-            x: NK.W / 2 + (rng() - 0.5) * 90, y: NK.H - 105,
+            x: NK.W / 2 + (rng() - 0.5) * 80, y: NK.H - 66,
             spread: 60, vy: 260, size: 8, life: 0.35,
             colors: ['#7ce7ff', '#37b6ff', '#ffb300']
           });

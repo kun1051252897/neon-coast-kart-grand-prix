@@ -28,11 +28,25 @@
     if (o.spin) ctx.rotate(Math.sin(o.spin) * 0.5);
     if (o.drift) ctx.rotate(o.drift * 0.10);
 
-    // Ground shadow.
-    ctx.fillStyle = 'rgba(16,4,28,0.45)';
+    // Ground shadow: soft outer pool plus a tighter contact patch.
+    ctx.fillStyle = 'rgba(16,4,28,0.28)';
     ctx.beginPath();
-    ctx.ellipse(0, -h * 0.015, w * 0.52, h * 0.075, 0, 0, 6.29);
+    ctx.ellipse(0, -h * 0.01, w * 0.58, h * 0.095, 0, 0, 6.29);
     ctx.fill();
+    ctx.fillStyle = 'rgba(12,3,24,0.5)';
+    ctx.beginPath();
+    ctx.ellipse(0, -h * 0.015, w * 0.50, h * 0.065, 0, 0, 6.29);
+    ctx.fill();
+    if (o.player || o.flame > 0.4) {
+      var ug = ctx.createRadialGradient(0, -h * 0.03, 4, 0, -h * 0.03, w * 0.55);
+      ug.addColorStop(0, 'rgba(255,90,140,0.34)');
+      ug.addColorStop(0.6, 'rgba(150,70,255,0.16)');
+      ug.addColorStop(1, 'rgba(120,60,255,0)');
+      ctx.fillStyle = ug;
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.03, w * 0.55, h * 0.11, 0, 0, 6.29);
+      ctx.fill();
+    }
 
     var tw = w * 0.20, th = h * 0.34;         // rear tyre size
     function tyre(tx, ty, s) {
@@ -44,13 +58,51 @@
       ctx.fill();
       ctx.fillStyle = 'rgba(255,180,120,0.35)';
       ctx.fillRect(tx - tw * s * 0.30, ty - th * s * 0.92, tw * s * 0.14, th * s * 0.8);
+      // Tread chevrons across the contact face.
+      if (w > 60) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+        ctx.lineWidth = Math.max(1, tw * s * 0.055);
+        ctx.lineCap = 'round';
+        for (var ti = 0; ti < 4; ti++) {
+          var tyy = ty - th * s * (0.16 + ti * 0.22);
+          ctx.beginPath();
+          ctx.moveTo(tx - tw * s * 0.36, tyy);
+          ctx.lineTo(tx, tyy - th * s * 0.07);
+          ctx.lineTo(tx + tw * s * 0.36, tyy);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(255,200,150,0.20)';
+        ctx.lineWidth = Math.max(1, tw * s * 0.03);
+        ctx.beginPath();
+        ctx.moveTo(tx - tw * s * 0.42, ty - th * s * 0.88);
+        ctx.lineTo(tx - tw * s * 0.42, ty - th * s * 0.12);
+        ctx.stroke();
+      }
+      // Rim: accent ring, five spokes, dark hub.
+      var cyT = ty - th * s * 0.5;
       ctx.fillStyle = shade(o.accent, -10);
       ctx.beginPath();
-      ctx.ellipse(tx, ty - th * s * 0.5, tw * s * 0.20, th * s * 0.20, 0, 0, 6.29);
+      ctx.ellipse(tx, cyT, tw * s * 0.21, th * s * 0.21, 0, 0, 6.29);
       ctx.fill();
+      if (w > 60) {
+        ctx.strokeStyle = 'rgba(20,14,30,0.85)';
+        ctx.lineWidth = Math.max(1, tw * s * 0.045);
+        for (var si = 0; si < 5; si++) {
+          var sa = si * Math.PI * 2 / 5 + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(tx, cyT);
+          ctx.lineTo(tx + Math.cos(sa) * tw * s * 0.19,
+            cyT + Math.sin(sa) * th * s * 0.19);
+          ctx.stroke();
+        }
+      }
       ctx.fillStyle = '#0d0a14';
       ctx.beginPath();
-      ctx.ellipse(tx, ty - th * s * 0.5, tw * s * 0.09, th * s * 0.09, 0, 0, 6.29);
+      ctx.ellipse(tx, cyT, tw * s * 0.09, th * s * 0.09, 0, 0, 6.29);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath();
+      ctx.arc(tx - tw * s * 0.03, cyT - th * s * 0.035, Math.max(0.8, tw * s * 0.025), 0, 6.29);
       ctx.fill();
     }
     // Front tyres peek out ahead of the bodywork.
@@ -60,7 +112,8 @@
     // Exhaust flames behind the body.
     if (o.flame > 0.02) {
       [-0.13, 0.13].forEach(function (fx) {
-        var fl = h * (0.20 + o.flame * 0.30);
+        var flick = 0.86 + Math.random() * 0.3;
+        var fl = h * (0.20 + o.flame * 0.34) * flick;
         var fg = ctx.createLinearGradient(0, -h * 0.16, 0, -h * 0.16 + fl);
         fg.addColorStop(0, 'rgba(190,240,255,0.95)');
         fg.addColorStop(0.35, 'rgba(70,170,255,0.85)');
@@ -71,7 +124,20 @@
         ctx.moveTo(w * fx - w * 0.042, -h * 0.17);
         ctx.quadraticCurveTo(w * fx, -h * 0.16 + fl, w * fx + w * 0.042, -h * 0.17);
         ctx.closePath(); ctx.fill();
+        // White-hot core cone.
+        ctx.fillStyle = 'rgba(240,252,255,0.9)';
+        ctx.beginPath();
+        ctx.moveTo(w * fx - w * 0.018, -h * 0.17);
+        ctx.quadraticCurveTo(w * fx, -h * 0.16 + fl * 0.55, w * fx + w * 0.018, -h * 0.17);
+        ctx.closePath(); ctx.fill();
       });
+      var fglow = ctx.createRadialGradient(0, -h * 0.05, 2, 0, -h * 0.05, w * 0.34);
+      fglow.addColorStop(0, 'rgba(90,190,255,' + (0.30 * o.flame).toFixed(3) + ')');
+      fglow.addColorStop(1, 'rgba(90,190,255,0)');
+      ctx.fillStyle = fglow;
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.04, w * 0.34, h * 0.16, 0, 0, 6.29);
+      ctx.fill();
     }
 
     // Side pods.
@@ -89,6 +155,24 @@
       ctx.fillStyle = o.accent;
       ctx.fillRect(Math.min(s * w * 0.50, s * w * 0.26), -h * 0.145,
         w * 0.24, h * 0.035);
+      if (w > 110) {
+        // Cooling slats on the pod flank.
+        ctx.strokeStyle = 'rgba(20,10,34,0.5)';
+        ctx.lineWidth = Math.max(1, w * 0.008);
+        for (var vi = 0; vi < 3; vi++) {
+          ctx.beginPath();
+          ctx.moveTo(s * w * 0.30, -h * (0.20 + vi * 0.045));
+          ctx.lineTo(s * w * 0.46, -h * (0.19 + vi * 0.045));
+          ctx.stroke();
+        }
+        // Number roundel.
+        ctx.fillStyle = 'rgba(248,244,255,0.95)';
+        ctx.beginPath();
+        ctx.ellipse(s * w * 0.375, -h * 0.255, w * 0.052, h * 0.052, 0, 0, 6.29);
+        ctx.fill();
+        NK.text(ctx, String(o.number), s * w * 0.375, -h * 0.252, w * 0.062,
+          shade(o.body, -30), 'center');
+      }
     });
 
     // Main body / engine cover.
@@ -109,6 +193,25 @@
       [w * 0.085, -h * 0.12], [-w * 0.085, -h * 0.12]
     ]);
     ctx.fill();
+    if (w > 90) {
+      // Panel seams and a glossy specular streak on the engine cover.
+      ctx.strokeStyle = 'rgba(24,10,40,0.45)';
+      ctx.lineWidth = Math.max(1, w * 0.007);
+      [-1, 1].forEach(function (sd) {
+        ctx.beginPath();
+        ctx.moveTo(sd * w * 0.16, -h * 0.565);
+        ctx.lineTo(sd * w * 0.20, -h * 0.14);
+        ctx.stroke();
+      });
+      var spec = ctx.createLinearGradient(-w * 0.30, 0, w * 0.05, 0);
+      spec.addColorStop(0, 'rgba(255,220,190,0)');
+      spec.addColorStop(0.55, 'rgba(255,220,190,0.30)');
+      spec.addColorStop(1, 'rgba(255,220,190,0)');
+      ctx.fillStyle = spec;
+      NK.poly(ctx, [[-w * 0.30, -h * 0.14], [-w * 0.325, -h * 0.42],
+        [-w * 0.10, -h * 0.565], [w * 0.02, -h * 0.14]]);
+      ctx.fill();
+    }
     // Sunset rim light on the body edges.
     ctx.strokeStyle = 'rgba(255,190,110,0.8)';
     ctx.lineWidth = Math.max(1, w * 0.008);
@@ -164,6 +267,25 @@
     ctx.fill();
     ctx.fillStyle = o.accent;
     ctx.fillRect(-w * 0.035, -h * 0.79, w * 0.07, h * 0.33);
+    if (w > 90) {
+      // Harness straps over the suit and padded shoulders.
+      ctx.strokeStyle = 'rgba(18,12,30,0.85)';
+      ctx.lineWidth = w * 0.032;
+      ctx.lineCap = 'round';
+      [-1, 1].forEach(function (sd) {
+        ctx.beginPath();
+        ctx.moveTo(sd * w * 0.11, -h * 0.775);
+        ctx.lineTo(sd * w * 0.045, -h * 0.47);
+        ctx.stroke();
+        ctx.fillStyle = shade(o.suit, 30);
+        ctx.beginPath();
+        ctx.ellipse(sd * w * 0.155, -h * 0.715, w * 0.055, h * 0.045, sd * 0.4, 0, 6.29);
+        ctx.fill();
+      });
+      ctx.fillStyle = '#e8ecff';
+      NK.roundRect(ctx, -w * 0.028, -h * 0.56, w * 0.056, h * 0.05, w * 0.012);
+      ctx.fill();
+    }
     // Arms reaching to the wheel.
     ctx.strokeStyle = shade(o.suit, -15);
     ctx.lineWidth = w * 0.075;
@@ -204,6 +326,22 @@
     ctx.strokeStyle = 'rgba(255,200,130,0.9)';
     ctx.lineWidth = Math.max(1, w * 0.007);
     ctx.beginPath(); ctx.arc(0, hy, hr, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    if (w > 90) {
+      // Rear vent slots and a second specular kiss.
+      ctx.strokeStyle = 'rgba(20,14,38,0.55)';
+      ctx.lineWidth = Math.max(1, hr * 0.07);
+      ctx.lineCap = 'round';
+      [-0.32, 0, 0.32].forEach(function (fx2) {
+        ctx.beginPath();
+        ctx.moveTo(hr * fx2, hy + hr * 0.62);
+        ctx.lineTo(hr * fx2, hy + hr * 0.82);
+        ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(-hr * 0.52, hy - hr * 0.58, hr * 0.13, hr * 0.07, -0.6, 0, 6.29);
+      ctx.fill();
+    }
 
     // Rear wing on twin struts.
     ctx.fillStyle = '#191222';
@@ -227,7 +365,22 @@
         [s * w * 0.455, -h * 0.555], [s * w * 0.415, -h * 0.555]
       ]);
       ctx.fill();
+      ctx.fillStyle = o.accent;
+      ctx.fillRect(Math.min(s * w * 0.415, s * w * 0.455), -h * 0.725, w * 0.04, h * 0.028);
+      ctx.strokeStyle = 'rgba(255,200,140,0.65)';
+      ctx.lineWidth = Math.max(1, w * 0.006);
+      ctx.beginPath();
+      ctx.moveTo(s * w * 0.455, -h * 0.73);
+      ctx.lineTo(s * w * 0.455, -h * 0.56);
+      ctx.stroke();
     });
+    // Gurney flap highlight along the wing trailing edge.
+    ctx.strokeStyle = 'rgba(255,225,190,0.8)';
+    ctx.lineWidth = Math.max(1, w * 0.008);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.42, -h * 0.688);
+    ctx.lineTo(w * 0.42, -h * 0.688);
+    ctx.stroke();
     if (w > 90) NK.text(ctx, String(o.number), 0, -h * 0.65, w * 0.08, '#ffffff', 'center');
 
     // Exhausts and tail light.
@@ -240,6 +393,11 @@
       ctx.beginPath();
       ctx.ellipse(w * fx, -h * 0.175, w * 0.028, h * 0.021, 0, 0, 6.29);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(220,225,255,0.75)';
+      ctx.lineWidth = Math.max(1, w * 0.007);
+      ctx.beginPath();
+      ctx.ellipse(w * fx, -h * 0.175, w * 0.045, h * 0.035, 0, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
     });
     ctx.fillStyle = '#ff2e4d';
     ctx.shadowColor = '#ff2e4d';
@@ -247,6 +405,13 @@
     NK.roundRect(ctx, -w * 0.07, -h * 0.30, w * 0.14, h * 0.045, h * 0.02);
     ctx.fill();
     ctx.shadowBlur = 0;
+    if (w > 90) {
+      ctx.fillStyle = 'rgba(255,220,225,0.9)';
+      [-0.042, 0, 0.042].forEach(function (fx3) {
+        NK.roundRect(ctx, w * fx3 - w * 0.016, -h * 0.292, w * 0.032, h * 0.028, h * 0.012);
+        ctx.fill();
+      });
+    }
 
     // Shield bubble.
     if (o.shield) {
@@ -350,6 +515,11 @@
     ctx.shadowBlur = bw * 0.05;
     ctx.stroke();
     ctx.shadowBlur = 0;
+    ctx.fillStyle = col;
+    ctx.shadowColor = col; ctx.shadowBlur = bw * 0.04;
+    ctx.fillRect(x - bw * 0.46, top + bh - Math.max(2, bw * 0.014), bw * 0.92,
+      Math.max(2, bw * 0.014));
+    ctx.shadowBlur = 0;
     if (bw > 70) {
       NK.text(ctx, text, x, top + bh * 0.42, bw * 0.145, '#ffffff', 'center');
       NK.text(ctx, 'SUNSET BAY GP', x, top + bh * 0.76, bw * 0.075, col, 'center', 800);
@@ -399,12 +569,33 @@
       [x - bw * 0.58, y - bh], [x, y - bh - w * 0.42], [x + bw * 0.58, y - bh]
     ]);
     ctx.fill();
-    ctx.fillStyle = '#ffd98a';
+    // String of festoon bulbs under the eaves.
+    if (bw > 60) {
+      var bulbCols = ['#ffd166', '#ff8fab', '#7ce7ff', '#b8f7c9'];
+      for (var bi = 0; bi < 7; bi++) {
+        var bxp = x - bw * 0.45 + bi * bw * 0.15;
+        var byp = y - bh + Math.sin(bi / 6 * Math.PI) * bh * 0.10 + bh * 0.03;
+        ctx.fillStyle = bulbCols[(bi + (v * 7 | 0)) % 4];
+        ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = bw * 0.035;
+        ctx.beginPath(); ctx.arc(bxp, byp, Math.max(1.4, bw * 0.018), 0, 6.29); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
     for (var i = 0; i < 3; i++)
       for (var j = 0; j < 2; j++)
-        if ((i + j + (v * 7 | 0)) % 2 === 0)
+        if ((i + j + (v * 7 | 0)) % 2 === 0) {
+          ctx.fillStyle = (i + j) % 2 ? '#ffd98a' : '#bfe9ff';
           ctx.fillRect(x - bw * 0.36 + i * bw * 0.28, y - bh * 0.78 + j * bh * 0.36,
             bw * 0.15, bh * 0.22);
+          ctx.fillStyle = 'rgba(60,30,50,0.8)';
+          ctx.fillRect(x - bw * 0.36 + i * bw * 0.28 + bw * 0.068,
+            y - bh * 0.78 + j * bh * 0.36, bw * 0.014, bh * 0.22);
+        }
+    // Door with a warm porch glow.
+    ctx.fillStyle = '#2a1836';
+    ctx.fillRect(x - bw * 0.07, y - bh * 0.42, bw * 0.14, bh * 0.42);
+    ctx.fillStyle = 'rgba(255,200,120,0.85)';
+    ctx.beginPath(); ctx.arc(x + bw * 0.11, y - bh * 0.46, Math.max(1.2, bw * 0.016), 0, 6.29); ctx.fill();
   };
 
   NK.drawChevron = function (ctx, x, y, w, curve) {
