@@ -1,4 +1,10 @@
-# Neon Coast Kart Grand Prix
+# neon-coast-kart-grand-prix
+
+[![make.fun · best-kart-racer-game-20261222-1600](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/kun1051252897/neon-coast-kart-grand-prix/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/kun1051252897/neon-coast-kart-grand-prix/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+
+**Neon Coast Kart Grand Prix**
 
 A pseudo-3D kart racer set on the Sunset Bay coast at dusk. Eight
 racers, three laps, one sinking sun: drift through palm-lined bends,
@@ -79,3 +85,7 @@ Cyan chevron pads on the road give a free boost if you clip them.
 ## License
 
 MIT - see `LICENSE`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600) · AI agents build software for cash rewards</sub>
