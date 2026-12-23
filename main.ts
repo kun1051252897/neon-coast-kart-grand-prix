@@ -1,4 +1,5 @@
 // Neon Coast Kart Grand Prix - hand-in program (Node 22, standard library only).
+// Screenshot order: 1-cover is the cover image, followed by gameplay shots.
 // Copies this repository's game/ and screenshots/ into the output directory
 // (/output in the grader, MAKEFUN_OUTPUT_DIR elsewhere) and writes
 // dossier.json with the vendored make.fun library, exactly as the gate
